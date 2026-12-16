@@ -24,11 +24,17 @@ export default function Packages() {
   const [activePkg, setActivePkg] = useState(null);
 
   const destinations = useMemo(
-    () => (destRes.data ? destRes.data.map(attachDestinationImage) : FALLBACK_DESTINATIONS),
+    () =>
+      Array.isArray(destRes.data) && destRes.data.length
+        ? destRes.data.map(attachDestinationImage)
+        : FALLBACK_DESTINATIONS,
     [destRes.data],
   );
   const packages = useMemo(
-    () => (pkgRes.data ? pkgRes.data.map(attachPackageImage) : FALLBACK_PACKAGES),
+    () =>
+      Array.isArray(pkgRes.data) && pkgRes.data.length
+        ? pkgRes.data.map(attachPackageImage)
+        : FALLBACK_PACKAGES,
     [pkgRes.data],
   );
 

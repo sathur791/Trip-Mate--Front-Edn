@@ -41,8 +41,9 @@ export default function DestinationDetails() {
   const fallbackDest = useMemo(() => getDestinationBySlug(slug), [slug]);
 
   const dest = useMemo(() => {
+    const validRemote = remoteDest && typeof remoteDest === 'object' ? remoteDest : null;
     const remoteObj =
-      remoteDest?.destination || (remoteDest?.slug ? remoteDest : null);
+      validRemote?.destination || (validRemote?.slug ? validRemote : null);
     const raw = remoteObj
       ? { ...fallbackDest, ...remoteObj }
       : fallbackDest;
@@ -59,7 +60,7 @@ export default function DestinationDetails() {
 
   const relatedPackages = useMemo(() => {
     if (!dest) return [];
-    const remotePkgs = remoteDest?.packages;
+    const remotePkgs = Array.isArray(remoteDest?.packages) ? remoteDest.packages : null;
     if (remotePkgs?.length) {
       return remotePkgs.map(attachPackageImage);
     }

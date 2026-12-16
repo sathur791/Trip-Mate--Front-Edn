@@ -103,12 +103,18 @@ export default function Landing() {
   });
 
   const destinations = useMemo(() => {
-    const base = remoteDestinations?.length ? remoteDestinations : DESTINATIONS;
+    const base =
+      Array.isArray(remoteDestinations) && remoteDestinations.length
+        ? remoteDestinations
+        : DESTINATIONS;
     return base.map(attachDestinationImage);
   }, [remoteDestinations]);
 
   const packages = useMemo(() => {
-    const base = remotePackages?.length ? remotePackages : PACKAGES;
+    const base =
+      Array.isArray(remotePackages) && remotePackages.length
+        ? remotePackages
+        : PACKAGES;
     return base.map(attachPackageImage);
   }, [remotePackages]);
 

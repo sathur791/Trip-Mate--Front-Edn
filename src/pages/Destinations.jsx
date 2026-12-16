@@ -19,7 +19,10 @@ export default function Destinations() {
   const [savedOnly, setSavedOnly] = useState(false);
 
   const destinations = useMemo(
-    () => (destRes.data ? destRes.data.map(attachDestinationImage) : FALLBACK_DESTINATIONS),
+    () =>
+      Array.isArray(destRes.data) && destRes.data.length
+        ? destRes.data.map(attachDestinationImage)
+        : FALLBACK_DESTINATIONS,
     [destRes.data],
   );
 
