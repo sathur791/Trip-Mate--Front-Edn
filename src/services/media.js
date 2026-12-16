@@ -1,0 +1,13 @@
+export {
+  HERO_PHOTO,
+  AUTH_PHOTO,
+  DEFAULT_TRIP_PHOTO,
+  DESTINATIONS,
+  DESTINATIONS as POPULAR_DESTINATIONS,
+  PACKAGES,
+  PACKAGE_CATEGORIES,
+  TRENDING_TAGS,
+  DEMO_REVIEWS,
+  getDestinationBySlug,
+  getTripPhoto,
+} from '../data/catalog';
