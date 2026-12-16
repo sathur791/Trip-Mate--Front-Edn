@@ -27,9 +27,9 @@ const shortDate = (iso) => {
 
 const tooltipStyle = {
   backgroundColor: '#ffffff',
-  border: '1px solid #EBEBEB',
+  border: '1px solid #E2E8F0',
   borderRadius: '12px',
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.1)',
+  boxShadow: '0 8px 24px rgba(11, 37, 69, 0.1)',
   fontSize: '0.875rem',
 };
 
@@ -197,20 +197,20 @@ export default function Analytics() {
                       },
                     ]}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EBEBEB" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#717171' }} />
-                    <YAxis width={64} tick={{ fontSize: 12, fill: '#717171' }} tickFormatter={money} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <YAxis width={64} tick={{ fontSize: 12, fill: '#64748B' }} tickFormatter={money} />
                     <Tooltip formatter={(val) => `₹${money(val)}`} contentStyle={tooltipStyle} />
                     <Legend wrapperStyle={{ fontSize: '0.8rem' }} />
                     <Bar
                       dataKey="Budget"
-                      fill="#222222"
+                      fill="#0B2545"
                       radius={[6, 6, 0, 0]}
                       isAnimationActive={!reducedMotion}
                     />
                     <Bar
                       dataKey="Spent"
-                      fill={spent > budget ? '#C13515' : '#FF385C'}
+                      fill={spent > budget ? '#DC2626' : '#0D9488'}
                       radius={[6, 6, 0, 0]}
                       isAnimationActive={!reducedMotion}
                     />
@@ -219,13 +219,13 @@ export default function Analytics() {
 
                 <ChartCard title="Daily spending" subtitle="Total expenses per day" wide>
                   <BarChart data={daily}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EBEBEB" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                     <XAxis
                       dataKey="name"
                       tickFormatter={shortDate}
-                      tick={{ fontSize: 12, fill: '#717171' }}
+                      tick={{ fontSize: 12, fill: '#64748B' }}
                     />
-                    <YAxis width={64} tick={{ fontSize: 12, fill: '#717171' }} tickFormatter={money} />
+                    <YAxis width={64} tick={{ fontSize: 12, fill: '#64748B' }} tickFormatter={money} />
                     <Tooltip
                       labelFormatter={(label) => prettyDay(label)}
                       formatter={(val) => [`₹${money(val)}`, 'Spent']}
@@ -233,7 +233,7 @@ export default function Analytics() {
                     />
                     <Bar
                       dataKey="amount"
-                      fill="#FF385C"
+                      fill="#F59E0B"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={48}
                       isAnimationActive={!reducedMotion}

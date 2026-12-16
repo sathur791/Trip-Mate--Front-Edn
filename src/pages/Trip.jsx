@@ -62,9 +62,9 @@ function CategoryBadge({ category }) {
 
 const tooltipStyle = {
   backgroundColor: '#ffffff',
-  border: '1px solid #EBEBEB',
+  border: '1px solid #E2E8F0',
   borderRadius: '12px',
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.1)',
+  boxShadow: '0 8px 24px rgba(11, 37, 69, 0.1)',
   fontSize: '0.85rem',
 };
 
@@ -476,16 +476,16 @@ export default function Trip({ section }) {
                         },
                       ]}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#EBEBEB" vertical={false} />
-                      <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#717171' }} />
-                      <YAxis width={60} tick={{ fontSize: 12, fill: '#717171' }} tickFormatter={money} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748B' }} />
+                      <YAxis width={60} tick={{ fontSize: 12, fill: '#64748B' }} tickFormatter={money} />
                       <Tooltip formatter={(val) => `₹${money(val)}`} contentStyle={tooltipStyle} />
                       <Legend wrapperStyle={{ fontSize: '0.78rem' }} />
-                      <Bar dataKey="Budget" fill="#222222" radius={[6, 6, 0, 0]} />
-                      <Bar dataKey="Estimated" fill="#717171" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="Budget" fill="#0B2545" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="Estimated" fill="#F59E0B" radius={[6, 6, 0, 0]} />
                       <Bar
                         dataKey="Actual"
-                        fill={actualSpent > trip.budget ? '#C13515' : '#FF385C'}
+                        fill={actualSpent > trip.budget ? '#DC2626' : '#0D9488'}
                         radius={[6, 6, 0, 0]}
                       />
                     </BarChart>

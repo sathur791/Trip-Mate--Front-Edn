@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  CalendarCheck,
   CheckCircle2,
-  Clock,
   Compass,
+  Globe,
   Heart,
   Landmark,
+  ListChecks,
   MapPin,
   Minus,
   Mountain,
@@ -37,14 +39,14 @@ import { DestinationCard, EmptyState } from '../components/ui';
 import { money, today } from '../services/format';
 
 const CATEGORY_TABS = [
-  { id: 'All', label: 'Explore all', icon: Compass, color: '#FF385C', bg: '#FFF0F3' },
-  { id: 'Adventure', label: 'Adventure', icon: Compass, color: '#F97316', bg: '#FFEDD5' },
-  { id: 'Beach Escapes', label: 'Beach', icon: Waves, color: '#00A699', bg: '#E6FAF8' },
-  { id: 'Mountain Getaways', label: 'Mountains', icon: Mountain, color: '#0284C7', bg: '#E0F2FE' },
-  { id: 'Cultural Trips', label: 'Cultural', icon: Landmark, color: '#7C3AED', bg: '#EDE9FE' },
-  { id: 'Romantic Getaways', label: 'Romantic', icon: Heart, color: '#EC4899', bg: '#FCE7F3' },
-  { id: 'Budget Travel', label: 'Budget', icon: Wallet, color: '#10B981', bg: '#D1FAE5' },
-  { id: 'Family Trips', label: 'Family', icon: Users, color: '#4F46E5', bg: '#E0E7FF' },
+  { id: 'All', label: 'Explore all', icon: Compass, color: '#0D9488', bg: '#E6F7F5' },
+  { id: 'Adventure', label: 'Adventure', icon: Compass, color: '#EA580C', bg: '#FFF7ED' },
+  { id: 'Beach Escapes', label: 'Beach', icon: Waves, color: '#0284C7', bg: '#E0F2FE' },
+  { id: 'Mountain Getaways', label: 'Mountains', icon: Mountain, color: '#0F766E', bg: '#CCFBF1' },
+  { id: 'Cultural Trips', label: 'Cultural', icon: Landmark, color: '#6366F1', bg: '#EEF2FF' },
+  { id: 'Romantic Getaways', label: 'Romantic', icon: Heart, color: '#DB2777', bg: '#FCE7F3' },
+  { id: 'Budget Travel', label: 'Budget', icon: Wallet, color: '#059669', bg: '#ECFDF5' },
+  { id: 'Family Trips', label: 'Family', icon: Users, color: '#D97706', bg: '#FEF3C7' },
 ];
 
 const BUDGET_FILTERS = [
@@ -52,6 +54,31 @@ const BUDGET_FILTERS = [
   { id: 'under50', label: 'Under ₹50,000' },
   { id: 'mid', label: '₹50,000 – ₹1,00,000' },
   { id: 'luxury', label: 'Luxury ₹1,00,000+' },
+];
+
+const TRUST_ITEMS = [
+  { icon: Globe, title: 'Curated Guides', text: 'Handpicked global & India destinations' },
+  { icon: CalendarCheck, title: 'Personalized Plans', text: '6-step multi-day trip builder' },
+  { icon: Wallet, title: 'Smart Budgets', text: 'Estimated vs actual expense charts' },
+  { icon: ListChecks, title: 'Day-wise Routes', text: 'Activities, timings & cost per stop' },
+];
+
+const HOW_STEPS = [
+  {
+    num: '1',
+    title: 'Discover Places You Love',
+    text: 'Compare scenic destinations, best seasons, attractions, and real starting budget estimates.',
+  },
+  {
+    num: '2',
+    title: 'Build Your Day-wise Plan',
+    text: 'Pick travel dates, travellers, and activities inside TripMate’s interactive planner.',
+  },
+  {
+    num: '3',
+    title: 'Track Every Expense Live',
+    text: 'Monitor remaining budget with a live countdown, boarding-pass summary, and visual charts.',
+  },
 ];
 
 const WHY_ITEMS = [
@@ -215,15 +242,25 @@ export default function Landing() {
 
   return (
     <>
-      {/* Vibrant Airbnb-style search header + interactive category strip */}
-      <section className="airbnb-search-section">
-        <div className="airbnb-search-wrap">
-          <h1 className="airbnb-hero-title">
+      {/* Full-Bleed Atmospheric Travel Hero */}
+      <section className="travel-hero">
+        <img
+          src={HERO_PHOTO}
+          alt="Scenic mountain lake sunrise surrounded by dramatic peaks"
+          className="travel-hero-bg"
+        />
+        <div className="travel-hero-scrim" aria-hidden="true" />
+
+        <div className="travel-hero-inner">
+          <span className="travel-hero-badge">
+            <Sparkles size={14} /> TripMate Discovery &amp; Planner
+          </span>
+          <h1 className="travel-hero-title">
             Your Journey. Your Story.{' '}
-            <span className="airbnb-hero-accent">Your TripMate.</span>
+            <span className="travel-hero-accent">Your TripMate.</span>
           </h1>
-          <p className="airbnb-hero-sub">
-            Filter destinations live below, customize trip costs, and build day-wise itineraries in seconds.
+          <p className="travel-hero-sub">
+            Discover iconic destinations, estimate real trip costs interactively, and manage day-wise itineraries and budgets in one calm workspace.
           </p>
 
           <form
@@ -232,7 +269,7 @@ export default function Landing() {
             aria-label="Search destinations"
           >
             <div className="pill-field">
-              <label htmlFor="landing-where">Where</label>
+              <label htmlFor="landing-where">Where to?</label>
               <input
                 id="landing-where"
                 type="text"
@@ -255,7 +292,7 @@ export default function Landing() {
             </div>
 
             <div className="pill-field">
-              <label htmlFor="landing-start">Check in</label>
+              <label htmlFor="landing-start">Start date</label>
               <input
                 id="landing-start"
                 type="date"
@@ -275,7 +312,7 @@ export default function Landing() {
             </div>
 
             <div className="pill-field">
-              <label htmlFor="landing-end">Check out</label>
+              <label htmlFor="landing-end">End date</label>
               <input
                 id="landing-end"
                 type="date"
@@ -288,7 +325,7 @@ export default function Landing() {
             </div>
 
             <div className="pill-field">
-              <label htmlFor="landing-travellers">Who</label>
+              <label htmlFor="landing-travellers">Travellers</label>
               <select
                 id="landing-travellers"
                 value={searchForm.travellers}
@@ -313,9 +350,45 @@ export default function Landing() {
               <span>Search</span>
             </button>
           </form>
-        </div>
 
-        {/* Colorful horizontal category icon strip */}
+          <div className="trending-strip" aria-label="Quick travel themes">
+            <span className="trending-label">Popular themes:</span>
+            {['Romantic Getaways', 'Beach Escapes', 'Mountain Getaways', 'Adventure', 'Budget Travel'].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`trending-chip${activeCategory === cat ? ' is-active' : ''}`}
+                onClick={() => {
+                  setActiveCategory(cat);
+                  document.getElementById('explore-grid')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                {cat.replace(' Getaways', '').replace(' Escapes', '').replace(' Travel', '')}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Overlapping 4-column Trust Indicators */}
+      <div className="trust-bar-wrap">
+        <div className="trust-bar">
+          {TRUST_ITEMS.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="trust-item">
+              <span className="trust-icon" aria-hidden="true">
+                <Icon size={18} />
+              </span>
+              <div>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Category Icon Strip */}
+      <div className="cat-strip-wrap">
         <div className="cat-strip" role="tablist" aria-label="Travel styles">
           {CATEGORY_TABS.map(({ id, label, icon: Icon, color, bg }) => {
             const active = activeCategory === id;
@@ -337,11 +410,11 @@ export default function Landing() {
             );
           })}
         </div>
-      </section>
+      </div>
 
-      {/* Popular Destinations — live filterable colorful photo-first grid */}
-      <section className="airbnb-container">
-        <div className="section-head">
+      {/* Popular Destinations — live filterable grid */}
+      <section id="explore-grid" className="airbnb-container">
+        <div className="section-head" style={{ marginTop: 0 }}>
           <div>
             <h2>
               {activeCategory === 'All'
@@ -349,7 +422,7 @@ export default function Landing() {
                 : `${activeCategory} destinations`}
             </h2>
             <p className="muted">
-              Click any category, budget chip, or destination to customize your journey.
+              Filter by travel style, budget range, or let TripMate pick a surprise getaway.
             </p>
           </div>
           <span className="dest-count-pill">
@@ -413,7 +486,7 @@ export default function Landing() {
           </div>
         )}
 
-        {/* Vibrant editorial feature banner */}
+        {/* Editorial Journey Feature Banner */}
         <div className="airbnb-feature-banner">
           <img
             src={HERO_PHOTO}
@@ -429,7 +502,7 @@ export default function Landing() {
               Pick dates, select travel preferences, build a day-by-day route, and keep every rupee organized.
             </p>
             <div className="hero-actions">
-              <Link to="/plan" className="btn btn-sunset">
+              <Link to="/plan" className="btn btn-coral">
                 Start Planning <ArrowRight size={16} />
               </Link>
               <Link to="/trips/new" className="btn hero-btn-primary">
@@ -440,16 +513,40 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* How TripMate Works — Warm Coastal Sand Section */}
+      <section className="airbnb-section-sand" aria-labelledby="how-heading">
+        <div className="airbnb-container">
+          <div className="section-head" style={{ marginTop: 0 }}>
+            <div>
+              <h2 id="how-heading">How TripMate works</h2>
+              <p className="muted">
+                From destination inspiration to daily expense analytics in three effortless steps.
+              </p>
+            </div>
+          </div>
+
+          <div className="how-grid">
+            {HOW_STEPS.map((step) => (
+              <div key={step.num} className="how-step">
+                <span className="how-num">{step.num}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Curated Holiday Ideas */}
       <section className="airbnb-container" aria-labelledby="packages-heading">
-        <div className="section-head">
+        <div className="section-head" style={{ marginTop: 0 }}>
           <div>
             <h2 id="packages-heading">Curated holiday ideas</h2>
             <p className="muted">
               Sample itineraries with estimated budgets you can customize interactively.
             </p>
           </div>
-          <Link to="/packages" className="btn-ghost btn-sm">
+          <Link to="/packages" className="btn btn-secondary btn-sm">
             Explore all ideas <ArrowRight size={15} />
           </Link>
         </div>
@@ -511,14 +608,14 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Why Choose TripMate */}
+      {/* Why Choose TripMate — Soft Sky Mist Section */}
       <section
         id="about-us"
-        className="airbnb-section-sand"
+        className="airbnb-section-mist"
         aria-labelledby="why-heading"
       >
         <div className="airbnb-container">
-          <div className="section-head">
+          <div className="section-head" style={{ marginTop: 0 }}>
             <div>
               <h2 id="why-heading">Why travellers plan with TripMate</h2>
               <p className="muted">
@@ -541,9 +638,9 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Traveller Testimonials (clearly marked Sample Demo Content) */}
+      {/* Traveller Testimonials & Final Ocean CTA */}
       <section className="airbnb-container" aria-labelledby="reviews-heading">
-        <div className="section-head">
+        <div className="section-head" style={{ marginTop: 0 }}>
           <div>
             <h2 id="reviews-heading">Stories from our community</h2>
             <p className="muted">
@@ -553,7 +650,7 @@ export default function Landing() {
           <span className="demo-badge">Sample Demo Reviews</span>
         </div>
 
-        <div className="reviews-grid">
+        <div className="reviews-grid" style={{ marginBottom: 48 }}>
           {DEMO_REVIEWS.map((rev) => (
             <article key={rev.id} className="review-card">
               <div className="review-stars" aria-label={`${rev.rating} out of 5 stars`}>
@@ -576,6 +673,23 @@ export default function Landing() {
               </div>
             </article>
           ))}
+        </div>
+
+        <div className="final-cta-box">
+          <div>
+            <h2>Ready to plan your next adventure?</h2>
+            <p>
+              Explore destinations, customize your travel budget, and build a clear itinerary in minutes.
+            </p>
+          </div>
+          <div className="hero-actions">
+            <Link to="/destinations" className="btn hero-btn-primary">
+              Explore Destinations
+            </Link>
+            <Link to="/plan" className="btn btn-coral">
+              Start Planning <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -625,7 +739,7 @@ export default function Landing() {
                 </div>
                 <div className="calc-stepper-row">
                   <span>Estimated total (2 travellers)</span>
-                  <strong style={{ color: 'var(--brand)' }}>
+                  <strong style={{ color: 'var(--teal-hover)' }}>
                     ₹{money(surpriseDest.estimatedBudget)}
                   </strong>
                 </div>
@@ -661,7 +775,7 @@ export default function Landing() {
         </div>
       )}
 
-      {/* Interactive Quick View Package Modal with live traveller cost calculator */}
+      {/* Interactive Quick View Package Modal */}
       {activePkg && (
         <div
           className="modal-backdrop"
@@ -715,7 +829,7 @@ export default function Landing() {
                 </div>
                 <div className="calc-stepper-row">
                   <span>Estimated group total</span>
-                  <strong style={{ color: 'var(--brand)' }}>
+                  <strong style={{ color: 'var(--teal-hover)' }}>
                     ₹{money(Number(activePkg.estimatedPricePerPerson || 0) * pkgTravellers)}
                   </strong>
                 </div>
