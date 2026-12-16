@@ -191,7 +191,7 @@ export default function Packages() {
                 <ul className="pkg-highlights">
                   {pkg.highlights.map((h) => (
                     <li key={h}>
-                      <Check size={13} color="#0d9488" aria-hidden="true" />
+                      <Check size={13} color="var(--forest)" aria-hidden="true" />
                       <span>{h}</span>
                     </li>
                   ))}

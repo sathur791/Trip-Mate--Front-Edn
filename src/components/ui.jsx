@@ -291,7 +291,7 @@ export function BudgetRing({ trip, size = 156, stroke = 13 }) {
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ - (animatedPct / 100) * circ;
-  const ringColor = over ? '#DC2626' : near ? '#F59E0B' : '#0D9488';
+  const ringColor = over ? '#A63A32' : near ? '#B67C51' : '#354C3A';
 
   return (
     <div className="budget-ring-wrap">

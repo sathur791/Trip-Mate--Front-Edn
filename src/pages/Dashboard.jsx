@@ -88,9 +88,9 @@ export default function Dashboard() {
         <div className="dash-welcome-user">
           <span className="avatar avatar-lg" aria-hidden="true">{initials(user?.name)}</span>
           <div>
-            <h1>Welcome back, {firstName}</h1>
+            <h1>Your Journeys, All in One Place.</h1>
             <p className="page-head-sub">
-              {user?.email} · Manage your trips, itineraries, and budgets
+              Welcome back, {firstName} · {user?.email}
             </p>
           </div>
         </div>

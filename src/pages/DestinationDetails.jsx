@@ -242,15 +242,15 @@ export default function DestinationDetails() {
                       }}
                       style={{
                         cursor: 'pointer',
-                        border: picked ? '1.5px solid var(--brand)' : '1px solid transparent',
-                        background: picked ? 'var(--brand-soft)' : 'var(--bg-sand)',
+                        border: picked ? '1.5px solid var(--forest)' : '1px solid var(--sand)',
+                        background: picked ? 'var(--sage-soft)' : 'var(--white)',
                         transition: 'all 0.16s ease',
                       }}
                     >
                       {picked ? (
-                        <CheckCircle2 size={17} style={{ color: 'var(--brand)', flexShrink: 0 }} />
+                        <CheckCircle2 size={17} style={{ color: 'var(--forest)', flexShrink: 0 }} />
                       ) : (
-                        <Compass size={17} style={{ color: 'var(--teal-bright)', flexShrink: 0 }} />
+                        <Compass size={17} style={{ color: 'var(--sage)', flexShrink: 0 }} />
                       )}
                       <span style={{ flex: 1, fontWeight: picked ? 600 : 400 }}>{item}</span>
                       <span className="muted" style={{ fontSize: '0.75rem' }}>

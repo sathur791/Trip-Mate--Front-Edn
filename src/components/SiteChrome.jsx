@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Compass,
@@ -45,8 +45,18 @@ export function BrandLogo({ to = '/', dark = false }) {
 export function Navbar() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
   const go = useNavigate();
+
+  const overlay = pathname === '/' && !scrolled && !open;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 48);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
 
   const goAbout = (e) => {
     setOpen(false);
@@ -57,16 +67,16 @@ export function Navbar() {
   };
 
   return (
-    <header className="topnav">
+    <header className={`topnav${overlay ? ' topnav--overlay' : ''}`}>
       <div className="topnav-inner">
-        <BrandLogo to="/" />
+        <BrandLogo to="/" dark={overlay} />
 
         <nav className="topnav-links" aria-label="Main navigation">
           <NavLink to="/" end className="topnav-link">
             Home
           </NavLink>
           <NavLink to="/destinations" className="topnav-link">
-            Explore Destinations
+            Explore
           </NavLink>
           <NavLink to={user ? '/dashboard' : '/trips'} className="topnav-link">
             My Trips
@@ -75,7 +85,7 @@ export function Navbar() {
             Create Trip
           </NavLink>
           <Link to="/#about-us" className="topnav-link" onClick={goAbout}>
-            About Us
+            About
           </Link>
         </nav>
 
@@ -248,10 +258,10 @@ export function Footer() {
 
           <div className="footer-col">
             <h3>Contact &amp; Social</h3>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-sm)', color: '#cbd5e1' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-sm)', color: 'var(--beige)' }}>
               <Mail size={14} aria-hidden="true" /> hello@tripmate.demo
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-sm)', color: '#cbd5e1' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-sm)', color: 'var(--beige)' }}>
               <MapPin size={14} aria-hidden="true" /> Bengaluru, India
             </span>
             <div className="footer-socials" style={{ marginTop: 6 }}>

@@ -16,6 +16,7 @@ export default function Destinations() {
   const endDate = searchParams.get('endDate') || '';
   const travelers = searchParams.get('travelers') || searchParams.get('travellers') || '';
   const [region, setRegion] = useState('All');
+  const [sortBy, setSortBy] = useState('featured');
   const [savedOnly, setSavedOnly] = useState(false);
 
   const destinations = useMemo(
@@ -33,7 +34,7 @@ export default function Destinations() {
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return destinations.filter((d) => {
+    const list = destinations.filter((d) => {
       if (region !== 'All' && d.region !== region) return false;
       if (savedOnly && !savedDestinations.includes(d.slug)) return false;
       if (!q) return true;
@@ -44,7 +45,14 @@ export default function Destinations() {
         d.categories.some((c) => c.toLowerCase().includes(q))
       );
     });
-  }, [destinations, query, region, savedOnly, savedDestinations]);
+    if (sortBy === 'budget-asc') {
+      return [...list].sort((a, b) => (a.estimatedBudget || 0) - (b.estimatedBudget || 0));
+    }
+    if (sortBy === 'budget-desc') {
+      return [...list].sort((a, b) => (b.estimatedBudget || 0) - (a.estimatedBudget || 0));
+    }
+    return list;
+  }, [destinations, query, region, savedOnly, savedDestinations, sortBy]);
 
   return (
     <>
@@ -134,6 +142,17 @@ export default function Destinations() {
             Saved ({savedDestinations.length})
           </button>
         )}
+
+        <select
+          className="sort-select"
+          aria-label="Sort destinations"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="featured">Sort: Featured</option>
+          <option value="budget-asc">Budget: Low to High</option>
+          <option value="budget-desc">Budget: High to Low</option>
+        </select>
       </div>
 
       {!visible.length ? (
@@ -148,6 +167,7 @@ export default function Destinations() {
               onClick={() => {
                 setQuery('');
                 setRegion('All');
+                setSortBy('featured');
                 setSavedOnly(false);
               }}
             >
@@ -156,7 +176,7 @@ export default function Destinations() {
           }
         />
       ) : (
-        <div className="dest-grid">
+        <div className="editorial-dest-grid">
           {visible.map((dest) => (
             <DestinationCard key={dest.slug} dest={dest} />
           ))}
