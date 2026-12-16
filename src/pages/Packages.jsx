@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, Search, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Minus, Plus, Search, X } from 'lucide-react';
 import {
   DESTINATIONS as FALLBACK_DESTINATIONS,
   PACKAGES as FALLBACK_PACKAGES,
@@ -22,6 +22,16 @@ export default function Packages() {
   const [budget, setBudget] = useState(searchParams.get('budget') || 'all');
   const [query, setQuery] = useState('');
   const [activePkg, setActivePkg] = useState(null);
+  const [pkgTravellers, setPkgTravellers] = useState(2);
+
+  useEffect(() => {
+    if (!activePkg) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActivePkg(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activePkg]);
 
   const destinations = useMemo(
     () =>
@@ -194,7 +204,10 @@ export default function Packages() {
                   <button
                     type="button"
                     className="btn-secondary btn-sm"
-                    onClick={() => setActivePkg(pkg)}
+                    onClick={() => {
+                      setPkgTravellers(2);
+                      setActivePkg(pkg);
+                    }}
                   >
                     View Details
                   </button>
@@ -208,50 +221,88 @@ export default function Packages() {
       {activePkg && (
         <div
           className="modal-backdrop"
-          role="presentation"
-          onClick={(e) => e.target === e.currentTarget && setActivePkg(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pkg-page-modal"
+          onClick={() => setActivePkg(null)}
         >
-          <div className="modal-dialog" style={{ maxWidth: 500 }} role="dialog" aria-modal="true" aria-labelledby="pkg-page-modal">
-            <div className="modal-header" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <span className="tag">{activePkg.category}</span>
-                <h2 id="pkg-page-modal" style={{ marginTop: 6 }}>{activePkg.title}</h2>
-              </div>
-              <button type="button" className="btn-ghost btn-sm" aria-label="Close" onClick={() => setActivePkg(null)}>
-                <X size={18} />
-              </button>
-            </div>
+          <div className="modal pkg-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Close"
+              onClick={() => setActivePkg(null)}
+            >
+              <X size={18} />
+            </button>
             <img
               src={activePkg.image}
               alt={activePkg.title}
-              style={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 12 }}
+              className="pkg-modal-photo"
             />
-            <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-              <strong>{activePkg.destination}</strong> · {activePkg.days} Days · Est. ₹{money(activePkg.estimatedPricePerPerson)} per person (sample estimate)
-            </p>
-            <ul className="pkg-highlights">
-              {activePkg.highlights.map((h) => (
-                <li key={h}>
-                  <Check size={14} color="#0d9488" aria-hidden="true" />
-                  <span>{h}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="modal-actions">
-              <Link
-                className="button btn-secondary"
-                to={`/destinations/${activePkg.destinationSlug}`}
-                onClick={() => setActivePkg(null)}
-              >
-                Destination guide
-              </Link>
-              <Link
-                className="button btn-sunset"
-                to={`/plan?destination=${encodeURIComponent(activePkg.destination)}&budget=${activePkg.estimatedPricePerPerson * 2}`}
-                onClick={() => setActivePkg(null)}
-              >
-                Customize in Trip Planner
-              </Link>
+            <div className="pkg-modal-body">
+              <span className="pkg-cat-pill-inline">{activePkg.category}</span>
+              <h3 id="pkg-page-modal">{activePkg.title}</h3>
+              <p className="muted">
+                <strong>{activePkg.destination}</strong> · {activePkg.days} Days · Est.{' '}
+                <strong>₹{money(activePkg.estimatedPricePerPerson)}</strong> per person
+              </p>
+
+              <div className="budget-calc-box">
+                <div className="calc-stepper-row">
+                  <span>Travellers</span>
+                  <div className="calc-mini-stepper">
+                    <button
+                      type="button"
+                      aria-label="Decrease travellers"
+                      onClick={() => setPkgTravellers((n) => Math.max(1, n - 1))}
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <strong>{pkgTravellers}</strong>
+                    <button
+                      type="button"
+                      aria-label="Increase travellers"
+                      onClick={() => setPkgTravellers((n) => Math.min(10, n + 1))}
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+                </div>
+                <div className="calc-stepper-row">
+                  <span>Estimated group total</span>
+                  <strong style={{ color: 'var(--brand)' }}>
+                    ₹{money(Number(activePkg.estimatedPricePerPerson || 0) * pkgTravellers)}
+                  </strong>
+                </div>
+              </div>
+
+              <ul className="pkg-modal-list">
+                {activePkg.highlights.map((h) => (
+                  <li key={h}>
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="modal-actions">
+                <Link
+                  className="btn btn-secondary"
+                  to={`/destinations/${activePkg.destinationSlug}`}
+                  onClick={() => setActivePkg(null)}
+                >
+                  Destination guide
+                </Link>
+                <Link
+                  className="btn btn-sunset"
+                  to={`/plan?destination=${encodeURIComponent(activePkg.destination)}&budget=${
+                    Number(activePkg.estimatedPricePerPerson || 0) * pkgTravellers
+                  }&travelers=${pkgTravellers}`}
+                  onClick={() => setActivePkg(null)}
+                >
+                  Customize in Trip Planner <ArrowRight size={16} />
+                </Link>
+              </div>
             </div>
           </div>
         </div>

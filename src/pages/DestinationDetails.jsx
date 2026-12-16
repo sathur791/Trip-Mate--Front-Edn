@@ -58,6 +58,15 @@ export default function DestinationDetails() {
     }
   }, [dest]);
 
+  useEffect(() => {
+    if (!activePkg) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActivePkg(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activePkg]);
+
   const relatedPackages = useMemo(() => {
     if (!dest) return [];
     const remotePkgs = Array.isArray(remoteDest?.packages) ? remoteDest.packages : null;
@@ -118,7 +127,7 @@ export default function DestinationDetails() {
   };
 
   return (
-    <main id="main-content" className="airbnb-detail-wrap">
+    <div className="airbnb-detail-wrap">
       <div style={{ marginBottom: 14 }}>
         <Link to="/destinations" className="btn-ghost btn-sm">
           <ArrowLeft size={15} /> All destinations
@@ -452,6 +461,6 @@ export default function DestinationDetails() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

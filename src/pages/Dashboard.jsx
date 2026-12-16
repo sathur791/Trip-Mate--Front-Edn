@@ -21,9 +21,9 @@ import { initials } from '../components/SiteChrome';
 import {
   BudgetProgress,
   ConfirmDialog,
+  DestinationCard,
   EmptyState,
   LiveCountdown,
-  SaveDestinationButton,
   Stat,
   TripCard,
   Wait,
@@ -232,28 +232,7 @@ export default function Dashboard() {
       ) : (
         <div className="dest-grid">
           {savedList.map((dest) => (
-            <Link key={dest.slug} className="dest-card" to={`/destinations/${dest.slug}`}>
-              <div className="dest-photo-wrap">
-                <img src={dest.image} alt={dest.alt} className="dest-photo" loading="lazy" />
-                <div className="dest-badge-row">
-                  <span className="dest-region">{dest.region}</span>
-                  <SaveDestinationButton slug={dest.slug} name={dest.name} />
-                </div>
-              </div>
-              <div className="dest-body">
-                <div className="dest-title-row">
-                  <h3>{dest.name}</h3>
-                  <span className="dest-country">{dest.country}</span>
-                </div>
-                <p>{dest.shortDescription}</p>
-                <div className="dest-footer-row">
-                  <span className="dest-budget">{dest.budgetLabel}</span>
-                  <span className="dest-cta">
-                    Explore <ArrowRight size={14} aria-hidden="true" />
-                  </span>
-                </div>
-              </div>
-            </Link>
+            <DestinationCard key={dest.slug} dest={dest} />
           ))}
         </div>
       )}

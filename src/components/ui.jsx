@@ -537,6 +537,7 @@ export function Form({ fields, initial = {}, button, onSubmit, validate, seconda
   const [touched, setTouched] = useState({});
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   const runValidation = (nextValues) => {
     const nextErrors = {};
@@ -593,13 +594,18 @@ export function Form({ fields, initial = {}, button, onSubmit, validate, seconda
     if (Object.keys(nextErrors).length > 0) return;
 
     setBusy(true);
+    setSlow(false);
     setNote('');
+    const slowTimer = setTimeout(() => setSlow(true), 4000);
     try {
       await onSubmit(values);
     } catch (err) {
       setNote(message(err));
+    } finally {
+      clearTimeout(slowTimer);
+      setSlow(false);
+      setBusy(false);
     }
-    setBusy(false);
   };
 
   return (
@@ -639,6 +645,12 @@ export function Form({ fields, initial = {}, button, onSubmit, validate, seconda
         );
       })}
       {note && <p className="form-alert" role="alert">{note}</p>}
+      {busy && slow && (
+        <p className="form-slow-hint" role="status">
+          <Clock size={14} aria-hidden="true" />
+          Waking up server… the first request after idle can take ~30 seconds.
+        </p>
+      )}
       <div className="form-actions">
         <button type="submit" disabled={busy}>{busy ? 'Saving…' : button}</button>
         {secondaryAction}
@@ -700,5 +712,52 @@ export function SaveDestinationButton({ slug, name, variant = 'icon' }) {
     >
       <Heart size={16} fill={isSaved ? 'currentColor' : 'none'} />
     </button>
+  );
+}
+
+export function DestinationCard({ dest }) {
+  return (
+    <article className="dest-card">
+      <div className="dest-photo-wrap">
+        <Link
+          to={`/destinations/${dest.slug}`}
+          className="dest-photo-link"
+          aria-label={`Explore ${dest.name}, ${dest.country}`}
+        >
+          <img
+            src={dest.image}
+            alt={dest.alt || `${dest.name}, ${dest.country}`}
+            className="dest-photo"
+            loading="lazy"
+          />
+        </Link>
+        <div className="dest-badge-row">
+          <span className="dest-region">{dest.popularity || dest.region}</span>
+          <SaveDestinationButton slug={dest.slug} name={dest.name} />
+        </div>
+      </div>
+
+      <Link to={`/destinations/${dest.slug}`} className="dest-body">
+        <div className="dest-title-row">
+          <h3>
+            {dest.name}, {dest.country}
+          </h3>
+          {dest.recommendedDuration && (
+            <span className="dest-rating-inline">
+              <Clock size={12} aria-hidden="true" />
+              <span>{dest.recommendedDuration}</span>
+            </span>
+          )}
+        </div>
+        <p>{dest.shortDescription}</p>
+        <div className="dest-footer-row">
+          <span className="dest-budget">
+            <strong>{dest.estimatedBudget ? `₹${money(dest.estimatedBudget)}` : dest.budgetLabel}</strong>
+            {dest.estimatedBudget ? ' est. total' : ''}
+          </span>
+          <span className="dest-cta">Explore →</span>
+        </div>
+      </Link>
+    </article>
   );
 }

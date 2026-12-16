@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Heart, Search, X } from 'lucide-react';
+import { Heart, Search, X } from 'lucide-react';
 import { DESTINATIONS as FALLBACK_DESTINATIONS, attachDestinationImage } from '../data/catalog';
 import useLoad from '../hooks/useLoad';
 import { useAuth } from '../context/Auth';
-import { EmptyState, SaveDestinationButton } from '../components/ui';
+import { DestinationCard, EmptyState } from '../components/ui';
 
 export default function Destinations() {
   const [searchParams] = useSearchParams();
@@ -158,28 +158,7 @@ export default function Destinations() {
       ) : (
         <div className="dest-grid">
           {visible.map((dest) => (
-            <Link key={dest.slug} className="dest-card" to={`/destinations/${dest.slug}`}>
-              <div className="dest-photo-wrap">
-                <img src={dest.image} alt={dest.alt} className="dest-photo" loading="lazy" />
-                <div className="dest-badge-row">
-                  <span className="dest-region">{dest.popularity || dest.region}</span>
-                  <SaveDestinationButton slug={dest.slug} name={dest.name} />
-                </div>
-              </div>
-              <div className="dest-body">
-                <div className="dest-title-row">
-                  <h3>{dest.name}</h3>
-                  <span className="dest-country">{dest.country}</span>
-                </div>
-                <p>{dest.shortDescription}</p>
-                <div className="dest-footer-row">
-                  <span className="dest-budget">{dest.budgetLabel}</span>
-                  <span className="dest-cta">
-                    Explore <ArrowRight size={14} aria-hidden="true" />
-                  </span>
-                </div>
-              </div>
-            </Link>
+            <DestinationCard key={dest.slug} dest={dest} />
           ))}
         </div>
       )}

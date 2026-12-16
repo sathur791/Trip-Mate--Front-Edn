@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle2,
@@ -33,7 +33,7 @@ import {
   attachPackageImage,
 } from '../data/catalog';
 import useLoad from '../hooks/useLoad';
-import { EmptyState, SaveDestinationButton } from '../components/ui';
+import { DestinationCard, EmptyState } from '../components/ui';
 import { money, today } from '../services/format';
 
 const CATEGORY_TABS = [
@@ -84,6 +84,7 @@ const WHY_ITEMS = [
 
 export default function Landing() {
   const navigate = useNavigate();
+  const { hash } = useLocation();
   const { data: remoteDestinations } = useLoad('/destinations');
   const { data: remotePackages } = useLoad('/packages');
 
@@ -94,6 +95,24 @@ export default function Landing() {
   const [activePkg, setActivePkg] = useState(null);
   const [pkgTravellers, setPkgTravellers] = useState(2);
   const [surpriseDest, setSurpriseDest] = useState(null);
+
+  useEffect(() => {
+    if (hash === '#about-us') {
+      document.getElementById('about-us')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [hash]);
+
+  useEffect(() => {
+    if (!surpriseDest && !activePkg) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setSurpriseDest(null);
+        setActivePkg(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [surpriseDest, activePkg]);
 
   const [searchForm, setSearchForm] = useState({
     destination: '',
@@ -195,7 +214,7 @@ export default function Landing() {
   };
 
   return (
-    <main id="main-content">
+    <>
       {/* Vibrant Airbnb-style search header + interactive category strip */}
       <section className="airbnb-search-section">
         <div className="airbnb-search-wrap">
@@ -389,50 +408,7 @@ export default function Landing() {
         ) : (
           <div className="dest-grid">
             {filteredDestinations.map((dest) => (
-              <article key={dest.slug} className="dest-card">
-                <Link
-                  to={`/destinations/${dest.slug}`}
-                  className="dest-photo-wrap"
-                  aria-label={`Explore ${dest.name}, ${dest.country}`}
-                >
-                  <img
-                    src={dest.image}
-                    alt={dest.alt || `${dest.name}, ${dest.country}`}
-                    className="dest-photo"
-                    loading="lazy"
-                  />
-                  <div className="dest-badge-row">
-                    <span className="dest-region">
-                      {dest.popularity || dest.region}
-                    </span>
-                    <span
-                      onClick={(e) => e.preventDefault()}
-                      onKeyDown={(e) => e.stopPropagation()}
-                    >
-                      <SaveDestinationButton slug={dest.slug} name={dest.name} />
-                    </span>
-                  </div>
-                </Link>
-
-                <Link to={`/destinations/${dest.slug}`} className="dest-body">
-                  <div className="dest-title-row">
-                    <h3>
-                      {dest.name}, {dest.country}
-                    </h3>
-                    <span className="dest-rating-inline">
-                      <Clock size={12} />
-                      <span>{dest.recommendedDuration}</span>
-                    </span>
-                  </div>
-                  <p>{dest.shortDescription}</p>
-                  <div className="dest-footer-row">
-                    <span className="dest-budget">
-                      <strong>₹{money(dest.estimatedBudget)}</strong> est. total
-                    </span>
-                    <span className="dest-cta">Explore →</span>
-                  </div>
-                </Link>
-              </article>
+              <DestinationCard key={dest.slug} dest={dest} />
             ))}
           </div>
         )}
@@ -774,6 +750,6 @@ export default function Landing() {
           </div>
         </div>
       )}
-    </main>
+    </>
   );
 }

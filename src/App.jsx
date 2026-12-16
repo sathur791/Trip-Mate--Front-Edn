@@ -1,19 +1,29 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Compass, LogOut } from 'lucide-react';
 import { useAuth } from './context/Auth';
 import { EmptyState, SkeletonGrid, ToastProvider, useToast } from './components/ui';
 import { Footer, MobileBottomNav, Navbar, initials } from './components/SiteChrome';
 import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Destinations from './pages/Destinations';
-import DestinationDetails from './pages/DestinationDetails';
-import Packages from './pages/Packages';
-import TripPlanner from './pages/TripPlanner';
-import Dashboard from './pages/Dashboard';
-import { Trips, TripForm } from './pages/Trips';
-import Trip from './pages/Trip';
-import Analytics from './pages/Analytics';
+
+const Login = lazy(() => import('./pages/Login'));
+const Destinations = lazy(() => import('./pages/Destinations'));
+const DestinationDetails = lazy(() => import('./pages/DestinationDetails'));
+const Packages = lazy(() => import('./pages/Packages'));
+const TripPlanner = lazy(() => import('./pages/TripPlanner'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Trips = lazy(() => import('./pages/Trips').then((m) => ({ default: m.Trips })));
+const TripForm = lazy(() => import('./pages/Trips').then((m) => ({ default: m.TripForm })));
+const Trip = lazy(() => import('./pages/Trip'));
+const Analytics = lazy(() => import('./pages/Analytics'));
+
+function RouteLoader() {
+  return (
+    <div className="main-content">
+      <SkeletonGrid count={4} />
+    </div>
+  );
+}
 
 function PublicShell() {
   const location = useLocation();
@@ -22,9 +32,9 @@ function PublicShell() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navbar />
       <div className="main-wrap">
-        <div id="main-content" className="page-enter" key={location.pathname} tabIndex={-1}>
+        <main id="main-content" className="page-enter" key={location.pathname} tabIndex={-1}>
           <Outlet />
-        </div>
+        </main>
       </div>
       <Footer />
       <MobileBottomNav />
@@ -171,35 +181,37 @@ function NotFound() {
 export default function App() {
   return (
     <ToastProvider>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Login register />} />
+      <Suspense fallback={<RouteLoader />}>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Login register />} />
 
-        <Route element={<PublicShell />}>
-          <Route path="/" element={<Landing />} />
-          <Route path="/destinations/:slug" element={<DestinationDetails />} />
-        </Route>
+          <Route element={<PublicShell />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/destinations/:slug" element={<DestinationDetails />} />
+          </Route>
 
-        <Route element={<PublicContainerShell />}>
-          <Route path="/destinations" element={<Destinations />} />
-          <Route path="/packages" element={<Packages />} />
-          <Route path="/plan" element={<TripPlanner />} />
-        </Route>
+          <Route element={<PublicContainerShell />}>
+            <Route path="/destinations" element={<Destinations />} />
+            <Route path="/packages" element={<Packages />} />
+            <Route path="/plan" element={<TripPlanner />} />
+          </Route>
 
-        <Route element={<ProtectedLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/trips" element={<Trips />} />
-          <Route path="/trips/new" element={<TripForm key="new" />} />
-          <Route path="/trips/:id" element={<Trip />} />
-          <Route path="/trips/:id/edit" element={<TripForm />} />
-          <Route path="/trips/:id/itinerary" element={<Trip section="itinerary" />} />
-          <Route path="/trips/:id/expenses" element={<Trip section="expenses" />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/profile" element={<Profile />} />
-        </Route>
+          <Route element={<ProtectedLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/trips" element={<Trips />} />
+            <Route path="/trips/new" element={<TripForm key="new" />} />
+            <Route path="/trips/:id" element={<Trip />} />
+            <Route path="/trips/:id/edit" element={<TripForm />} />
+            <Route path="/trips/:id/itinerary" element={<Trip section="itinerary" />} />
+            <Route path="/trips/:id/expenses" element={<Trip section="expenses" />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/profile" element={<Profile />} />
+          </Route>
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </ToastProvider>
   );
 }
