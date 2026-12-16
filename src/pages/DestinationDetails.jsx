@@ -37,6 +37,7 @@ export default function DestinationDetails() {
   const [travellers, setTravellers] = useState(2);
   const [days, setDays] = useState(5);
   const [selectedActivities, setSelectedActivities] = useState([]);
+  const [activePin, setActivePin] = useState(0);
 
   const fallbackDest = useMemo(() => getDestinationBySlug(slug), [slug]);
 
@@ -55,6 +56,7 @@ export default function DestinationDetails() {
       setDays(parseDefaultDays(dest.recommendedDuration));
       setTravellers(2);
       setSelectedActivities([]);
+      setActivePin(0);
     }
   }, [dest]);
 
@@ -168,14 +170,42 @@ export default function DestinationDetails() {
           {!!dest.attractions?.length && (
             <section className="airbnb-listing-section">
               <h2>Top attractions to explore</h2>
-              <div className="chips-wrap" style={{ marginTop: 12 }}>
-                {dest.attractions.map((place) => (
-                  <span key={place} className="tag">
-                    <MapPin size={13} />
-                    {place}
-                  </span>
+              <p className="muted" style={{ fontSize: '0.86rem', marginTop: 4 }}>
+                Select a spot pin to inspect highlights and start planning around it.
+              </p>
+              <div className="pin-chips" role="tablist" aria-label="Attraction pins">
+                {dest.attractions.map((place, idx) => (
+                  <button
+                    key={place}
+                    type="button"
+                    role="tab"
+                    aria-selected={activePin === idx}
+                    className={`pin-chip${activePin === idx ? ' is-active' : ''}`}
+                    onClick={() => setActivePin(idx)}
+                  >
+                    <span className="pin-num">{idx + 1}</span>
+                    <span>{place}</span>
+                  </button>
                 ))}
               </div>
+              {dest.attractions[activePin] && (
+                <div className="pin-spotlight">
+                  <div>
+                    <strong style={{ color: 'var(--ocean-deep)', display: 'block' }}>
+                      Stop #{activePin + 1}: {dest.attractions[activePin]}
+                    </strong>
+                    <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>
+                      Recommended highlight in {dest.name}, {dest.country} · Best season: {dest.bestTime}
+                    </span>
+                  </div>
+                  <Link
+                    to={`/plan?destination=${encodeURIComponent(dest.name)}&budget=${liveTotalEstimate}&travelers=${travellers}`}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    Build trip with stop <ArrowRight size={14} />
+                  </Link>
+                </div>
+              )}
             </section>
           )}
 

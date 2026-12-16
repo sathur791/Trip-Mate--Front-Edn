@@ -1398,6 +1398,199 @@ textarea:focus {
 .review-author span { display: block; font-size: var(--text-xs); color: var(--text-muted); }
 
 /* Final Travel CTA Strip */
+/* Mindtrip-Inspired Micro-Features: Instant Prompt Studio, Spot Pins & Click-to-Add Cards */
+.mindtrip-studio {
+  background: linear-gradient(135deg, #F0FDFA 0%, #EFF6FF 55%, #FAF7F2 100%);
+  border: 1px solid #CCFBF1;
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 36px;
+  box-shadow: var(--shadow-sm);
+}
+
+.mindtrip-studio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mindtrip-prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prompt-pill {
+  background: #FFFFFF;
+  color: var(--ocean-deep);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 8px 14px;
+  min-height: 36px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.prompt-pill:hover:not(:disabled) {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+  color: var(--teal-hover);
+  transform: translateY(-1px);
+}
+
+.prompt-pill.is-active {
+  background: var(--grad-ocean);
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+.preview-days-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.preview-day-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.preview-day-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preview-day-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--teal-soft);
+  color: var(--teal-hover);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.preview-day-card h4 { font-size: 0.94rem; color: var(--ocean-deep); }
+.preview-stop-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: var(--text-xs); color: var(--text-muted); }
+.preview-studio-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Interactive Spot Pin Explorer (DestinationDetails) */
+.pin-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-mist);
+  color: var(--ocean-deep);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  min-height: 36px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.pin-chip:hover:not(:disabled) { background: var(--teal-soft); border-color: var(--teal); }
+.pin-chip.is-active { background: var(--ocean-deep); color: #FFFFFF; border-color: var(--ocean-deep); }
+.pin-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.pin-chip.is-active .pin-num { background: #5EEAD4; color: var(--ocean-deep); }
+
+.pin-spotlight {
+  margin-top: 12px;
+  background: var(--bg-sand);
+  border: 1px solid #ECE5D8;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Click-to-Add Idea Cards (Trip Itinerary) */
+.quick-ideas-box {
+  background: var(--bg-mist);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: var(--space-4);
+}
+
+.quick-ideas-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ideas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.idea-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.idea-card h4 { font-size: var(--text-sm); color: var(--ocean-deep); }
+.idea-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.day-cost-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--teal-soft);
+  color: var(--teal-hover);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
 .final-cta-box {
   background: var(--grad-ocean);
   color: #FFFFFF;
@@ -2274,6 +2467,7 @@ table { width: 100%; border-collapse: collapse; }
   .how-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .airbnb-listing-grid,
   .auth-split,
+  .preview-days-grid,
   .analytics-grid { grid-template-columns: 1fr; }
   .auth-visual { min-height: 200px; padding: 20px; }
   .reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

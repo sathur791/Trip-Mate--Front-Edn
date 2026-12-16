@@ -40,6 +40,7 @@ export default function Dashboard() {
 
   const [confirmTrip, setConfirmTrip] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [savedTheme, setSavedTheme] = useState('All');
 
   const error = stats.error || trips.error;
   const retry = () => {
@@ -208,15 +209,30 @@ export default function Dashboard() {
 
       <div className="section-head" style={{ marginTop: 36 }}>
         <div>
-          <h2>Saved destinations</h2>
+          <h2>Saved collections</h2>
           <p className="muted" style={{ fontSize: 'var(--text-sm)', marginTop: 2 }}>
-            Places you saved while exploring
+            Organize your saved places by travel mood
           </p>
         </div>
         <Link className="section-link" to="/destinations">
           Explore more <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </div>
+
+      {savedList.length > 0 && (
+        <div className="filter-pills" style={{ marginBottom: 16 }}>
+          {['All', 'Beach', 'Mountains', 'Cultural', 'Romantic'].map((theme) => (
+            <button
+              key={theme}
+              type="button"
+              className={`pill-btn${savedTheme === theme ? ' is-active' : ''}`}
+              onClick={() => setSavedTheme(theme)}
+            >
+              {theme}
+            </button>
+          ))}
+        </div>
+      )}
 
       {!savedList.length ? (
         <EmptyState
@@ -231,9 +247,17 @@ export default function Dashboard() {
         />
       ) : (
         <div className="dest-grid">
-          {savedList.map((dest) => (
-            <DestinationCard key={dest.slug} dest={dest} />
-          ))}
+          {savedList
+            .filter((d) =>
+              savedTheme === 'All'
+                ? true
+                : (d.categories || []).some((c) =>
+                    c.toLowerCase().includes(savedTheme.toLowerCase()),
+                  ),
+            )
+            .map((dest) => (
+              <DestinationCard key={dest.slug} dest={dest} />
+            ))}
         </div>
       )}
 

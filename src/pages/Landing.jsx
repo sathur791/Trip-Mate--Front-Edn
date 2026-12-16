@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CalendarCheck,
   CheckCircle2,
+  Clock,
   Compass,
   Globe,
   Heart,
@@ -61,6 +62,65 @@ const TRUST_ITEMS = [
   { icon: CalendarCheck, title: 'Personalized Plans', text: '6-step multi-day trip builder' },
   { icon: Wallet, title: 'Smart Budgets', text: 'Estimated vs actual expense charts' },
   { icon: ListChecks, title: 'Day-wise Routes', text: 'Activities, timings & cost per stop' },
+];
+
+const TRIP_PROMPTS = [
+  {
+    id: 'bali-romantic',
+    prompt: '5-day Romantic Bali escape',
+    destination: 'Bali',
+    slug: 'bali',
+    budget: 45000,
+    travelers: 2,
+    vibe: 'Beach · Culture · Sunset Dining',
+    days: [
+      { day: 1, title: 'Ubud Rice Terraces & Waterfall Walk', location: 'Tegallalang, Ubud', time: '09:00 AM', cost: 1800 },
+      { day: 2, title: 'Nusa Penida Snorkel Boat Day', location: 'Crystal Bay', time: '08:00 AM', cost: 4200 },
+      { day: 3, title: 'Uluwatu Cliff Temple & Jimbaran Dinner', location: 'Uluwatu Coast', time: '04:30 PM', cost: 2900 },
+    ],
+  },
+  {
+    id: 'kerala-budget',
+    prompt: '4-day Budget Kerala backwaters',
+    destination: 'Kerala',
+    slug: 'kerala',
+    budget: 18000,
+    travelers: 2,
+    vibe: 'Nature · Backwaters · Tea Hills',
+    days: [
+      { day: 1, title: 'Fort Kochi Sunset & Chinese Fishing Nets', location: 'Fort Kochi', time: '04:30 PM', cost: 600 },
+      { day: 2, title: 'Munnar Tea Museum & Echo Point Drive', location: 'Munnar Hills', time: '09:30 AM', cost: 1500 },
+      { day: 3, title: 'Alleppey Village Canoe Cruise', location: 'Alappuzha', time: '07:30 AM', cost: 2200 },
+    ],
+  },
+  {
+    id: 'swiss-scenic',
+    prompt: '6-day Scenic Switzerland rail trip',
+    destination: 'Switzerland',
+    slug: 'switzerland',
+    budget: 125000,
+    travelers: 2,
+    vibe: 'Alps · Scenic Trains · Lakes',
+    days: [
+      { day: 1, title: 'Chapel Bridge & Lake Lucerne Walk', location: 'Lucerne', time: '10:30 AM', cost: 2500 },
+      { day: 2, title: 'Jungfraujoch Alpine Rail Excursion', location: 'Interlaken', time: '08:00 AM', cost: 14000 },
+      { day: 3, title: 'Matterhorn Sunrise Viewpoint', location: 'Zermatt', time: '07:00 AM', cost: 5500 },
+    ],
+  },
+  {
+    id: 'japan-culture',
+    prompt: '5-day Culture & Food in Japan',
+    destination: 'Japan',
+    slug: 'japan',
+    budget: 110000,
+    travelers: 2,
+    vibe: 'Temples · Street Food · Shinkansen',
+    days: [
+      { day: 1, title: 'Senso-ji Temple & Shibuya Evening', location: 'Tokyo', time: '10:00 AM', cost: 2800 },
+      { day: 2, title: 'Early Fushimi Inari Shrine Trail', location: 'Kyoto', time: '07:30 AM', cost: 1200 },
+      { day: 3, title: 'Dotonbori Canal Street Food Tour', location: 'Osaka', time: '06:00 PM', cost: 3400 },
+    ],
+  },
 ];
 
 const HOW_STEPS = [
@@ -122,6 +182,12 @@ export default function Landing() {
   const [activePkg, setActivePkg] = useState(null);
   const [pkgTravellers, setPkgTravellers] = useState(2);
   const [surpriseDest, setSurpriseDest] = useState(null);
+  const [activePromptId, setActivePromptId] = useState(TRIP_PROMPTS[0].id);
+
+  const activePrompt = useMemo(
+    () => TRIP_PROMPTS.find((p) => p.id === activePromptId) || null,
+    [activePromptId],
+  );
 
   useEffect(() => {
     if (hash === '#about-us') {
@@ -414,6 +480,85 @@ export default function Landing() {
 
       {/* Popular Destinations — live filterable grid */}
       <section id="explore-grid" className="airbnb-container">
+        {/* Mindtrip-Inspired Instant Modular Idea Cards */}
+        <div className="mindtrip-studio" aria-label="Instant trip idea preview">
+          <div className="mindtrip-studio-head">
+            <div>
+              <h2 style={{ fontSize: '1.15rem' }}>
+                <Sparkles size={16} style={{ color: 'var(--teal)', verticalAlign: 'text-bottom', marginRight: 6 }} />
+                Tap a trip idea to preview modular day cards
+              </h2>
+              <p className="muted" style={{ fontSize: 'var(--text-xs)', marginTop: 2 }}>
+                Inspect sample stops, timings, and estimated costs—then open straight in Trip Planner.
+              </p>
+            </div>
+            {activePrompt && (
+              <span className="tag">{activePrompt.vibe}</span>
+            )}
+          </div>
+
+          <div className="mindtrip-prompt-row" role="tablist" aria-label="Sample itinerary prompts">
+            {TRIP_PROMPTS.map((item) => {
+              const selected = activePromptId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  className={`prompt-pill${selected ? ' is-active' : ''}`}
+                  onClick={() => setActivePromptId((prev) => (prev === item.id ? '' : item.id))}
+                >
+                  “{item.prompt}”
+                </button>
+              );
+            })}
+          </div>
+
+          {activePrompt && (
+            <>
+              <div className="preview-days-grid">
+                {activePrompt.days.map((d) => (
+                  <div key={d.day} className="preview-day-card">
+                    <div className="preview-day-top">
+                      <span className="preview-day-badge">Day {d.day}</span>
+                      <span className="est-cost-pill">Est. ₹{money(d.cost)}</span>
+                    </div>
+                    <h4>{d.title}</h4>
+                    <div className="preview-stop-meta">
+                      <span>
+                        <MapPin size={12} style={{ verticalAlign: 'text-bottom', marginRight: 3 }} />
+                        {d.location}
+                      </span>
+                      <span>
+                        <Clock size={12} style={{ verticalAlign: 'text-bottom', marginRight: 3 }} />
+                        {d.time}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="preview-studio-footer">
+                <span className="muted" style={{ fontSize: 'var(--text-sm)' }}>
+                  Sample estimate for {activePrompt.travelers} travellers:{' '}
+                  <strong style={{ color: 'var(--ocean-deep)' }}>₹{money(activePrompt.budget)}</strong>
+                </span>
+                <div className="row" style={{ gap: 8 }}>
+                  <Link to={`/destinations/${activePrompt.slug}`} className="btn btn-secondary btn-sm">
+                    Destination guide
+                  </Link>
+                  <Link
+                    to={`/plan?destination=${encodeURIComponent(activePrompt.destination)}&budget=${activePrompt.budget}&travelers=${activePrompt.travelers}`}
+                    className="btn btn-sunset btn-sm"
+                  >
+                    Open in Trip Planner <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
         <div className="section-head" style={{ marginTop: 0 }}>
           <div>
             <h2>

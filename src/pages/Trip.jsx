@@ -6,13 +6,16 @@ import {
   CalendarClock,
   Clock,
   Compass,
+  Copy,
   ListTodo,
   MapPin,
   Navigation,
   Pencil,
   Plane,
   PlaneTakeoff,
+  Plus,
   Receipt,
+  Sparkles,
   Trash2,
   Users,
   Wallet,
@@ -45,6 +48,7 @@ import {
   useToast,
 } from '../components/ui';
 import { CATEGORIES, getCategoryMeta } from '../services/categories';
+import { DESTINATIONS } from '../data/catalog';
 import { day, daysLabel, diffDays, money, prettyDay, status, today, total } from '../services/format';
 import { getTripPhoto } from '../services/media';
 
@@ -79,9 +83,14 @@ export default function Trip({ section }) {
   const [confirmState, setConfirmState] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
+  const [dayFilter, setDayFilter] = useState('all');
+  const [targetDayNum, setTargetDayNum] = useState(1);
+  const [addingIdea, setAddingIdea] = useState('');
 
   useEffect(() => {
     setEditing(null);
+    setDayFilter('all');
+    setTargetDayNum(1);
   }, [section, id]);
 
   useEffect(() => {
@@ -128,6 +137,32 @@ export default function Trip({ section }) {
     return Object.entries(map)
       .map(([name, amount]) => ({ name, amount: Math.round(amount * 100) / 100 }))
       .sort((a, b) => b.amount - a.amount);
+  }, [trip]);
+
+  const suggestedIdeas = useMemo(() => {
+    if (!trip) return [];
+    const hay = `${trip.destination || ''} ${(trip.destinations || []).join(' ')} ${trip.title || ''}`.toLowerCase();
+    const matched = DESTINATIONS.find(
+      (d) =>
+        hay.includes(d.slug) ||
+        hay.includes(d.name.toLowerCase()) ||
+        hay.includes(d.country.toLowerCase()),
+    );
+    const existingTitles = new Set((trip.itinerary || []).map((i) => i.title.toLowerCase()));
+    const pool = matched
+      ? [
+          { title: matched.activities?.[0] || `Explore ${matched.name}`, location: matched.attractions?.[0] || matched.name, time: '09:30', estimatedCost: 1200 },
+          { title: matched.activities?.[1] || `Iconic tour in ${matched.name}`, location: matched.attractions?.[1] || matched.name, time: '14:00', estimatedCost: 2200 },
+          { title: matched.activities?.[2] || `Sunset spot in ${matched.name}`, location: matched.attractions?.[2] || matched.name, time: '17:30', estimatedCost: 1500 },
+          { title: matched.activities?.[3] || `Local food walk in ${matched.name}`, location: matched.name, time: '19:30', estimatedCost: 900 },
+        ]
+      : [
+          { title: 'Arrival check-in & neighbourhood stroll', location: trip.destination, time: '14:00', estimatedCost: 0 },
+          { title: 'Signature city landmark visit', location: trip.destination, time: '10:00', estimatedCost: 1200 },
+          { title: 'Sunset viewpoint & local dinner', location: trip.destination, time: '18:00', estimatedCost: 1800 },
+          { title: 'Morning market & souvenir walk', location: trip.destination, time: '09:30', estimatedCost: 800 },
+        ];
+    return pool.filter((idea) => !existingTitles.has(idea.title.toLowerCase()));
   }, [trip]);
 
   if (!trip) return <Wait error={error} onRetry={reload} count={4} />;
@@ -187,6 +222,46 @@ export default function Trip({ section }) {
     setData(res.data);
     showToast(editing ? 'Changes saved' : activities ? 'Activity added' : 'Expense added');
     setEditing(null);
+  };
+
+  const quickAddIdea = async (idea) => {
+    const [y, m, dt] = startIso.split('-').map(Number);
+    const targetIso = new Date(Date.UTC(y, m - 1, dt + (targetDayNum - 1))).toISOString().slice(0, 10);
+    setAddingIdea(idea.title);
+    try {
+      const res = await api.post(`/trips/${id}/itinerary`, {
+        title: idea.title.slice(0, 100),
+        location: (idea.location || '').slice(0, 100),
+        date: targetIso,
+        time: idea.time,
+        estimatedCost: idea.estimatedCost,
+        notes: 'Quick-added from TripMate suggestions',
+      });
+      setData(res.data);
+      showToast(`Added to Day ${targetDayNum}`);
+    } catch (err) {
+      showToast(message(err), 'error');
+    } finally {
+      setAddingIdea('');
+    }
+  };
+
+  const copySummary = async () => {
+    const lines = [
+      `${trip.title} — ${trip.destination}`,
+      `${prettyDay(trip.startDate)} to ${prettyDay(trip.endDate)} (${trip.travelers || 1} travellers)`,
+      `Budget: ₹${money(trip.budget)} | Actual spent: ₹${money(actualSpent)}`,
+      '',
+      ...(trip.itinerary || []).map(
+        (x) => `• ${prettyDay(x.date)} ${x.time || ''} — ${x.title}${x.location ? ` (${x.location})` : ''}`,
+      ),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      showToast('Trip summary copied to clipboard');
+    } catch {
+      showToast('Could not access clipboard', 'error');
+    }
   };
 
   const askRemove = ({ title, body, path, after }) => {
@@ -336,6 +411,10 @@ export default function Trip({ section }) {
                   <ListTodo size={14} aria-hidden="true" />
                   Day-wise Itinerary ({trip.itinerary.length})
                 </Link>
+                <button type="button" className="btn-secondary btn-sm" onClick={copySummary}>
+                  <Copy size={14} aria-hidden="true" />
+                  Copy summary
+                </button>
               </div>
             </section>
 
@@ -525,36 +604,125 @@ export default function Trip({ section }) {
             }
           />
 
+          {activities && suggestedIdeas.length > 0 && (
+            <section className="quick-ideas-box" aria-label="Quick-add activity suggestions">
+              <div className="quick-ideas-head">
+                <div>
+                  <strong style={{ color: 'var(--ocean-deep)', fontSize: 'var(--text-sm)' }}>
+                    <Sparkles size={14} style={{ color: 'var(--teal)', verticalAlign: 'text-bottom', marginRight: 6 }} />
+                    Quick-add suggested stops for {trip.destination}
+                  </strong>
+                </div>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 'var(--text-xs)' }}>
+                  <span>Add to</span>
+                  <select
+                    className="sort-select"
+                    style={{ minWidth: 110 }}
+                    value={targetDayNum}
+                    onChange={(e) => setTargetDayNum(Number(e.target.value))}
+                  >
+                    {Array.from({ length: tripDays }).map((_, i) => (
+                      <option key={i + 1} value={i + 1}>
+                        Day {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="ideas-grid">
+                {suggestedIdeas.map((idea) => (
+                  <div key={idea.title} className="idea-card">
+                    <div>
+                      <h4>{idea.title}</h4>
+                      <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>
+                        {idea.location} · {idea.time}
+                      </span>
+                    </div>
+                    <div className="idea-card-footer">
+                      <span className="est-cost-pill">
+                        {idea.estimatedCost > 0 ? `Est. ₹${money(idea.estimatedCost)}` : 'Free'}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn-secondary btn-sm"
+                        disabled={addingIdea === idea.title}
+                        onClick={() => quickAddIdea(idea)}
+                      >
+                        <Plus size={13} />
+                        {addingIdea === idea.title ? 'Adding…' : `Day ${targetDayNum}`}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {!items.length ? (
             <EmptyState
               icon={activities ? CalendarClock : Receipt}
               title={activities ? 'No itinerary activities yet' : 'No expenses recorded yet'}
               description={
                 activities
-                  ? 'Add your first activity above with location, time, description, and optional estimated cost.'
+                  ? 'Add your first activity above or tap any suggested stop to build Day 1 in one click.'
                   : 'Log your first expense above to track spending against your budget.'
               }
             />
           ) : activities ? (
-            <div className="timeline-groups">
-              {groupedItinerary.map((group) => (
-                <section
-                  key={group.date}
-                  className="route-day"
-                  aria-label={`Day ${group.dayNum}, ${prettyDay(group.date)}`}
-                >
-                  <div className="timeline-day-head">
-                    <div className="timeline-day-title">
-                      <span className="day-pill">
-                        <Navigation size={12} aria-hidden="true" />
-                        Day {group.dayNum}
-                      </span>
-                      <h2>{prettyDay(group.date)}</h2>
-                    </div>
-                    <span className="muted">
-                      {group.items.length} {group.items.length === 1 ? 'stop' : 'stops'}
-                    </span>
-                  </div>
+            <>
+              {groupedItinerary.length > 1 && (
+                <div className="filter-pills" style={{ marginTop: 18 }} role="group" aria-label="Filter by day">
+                  <button
+                    type="button"
+                    className={`pill-btn${dayFilter === 'all' ? ' is-active' : ''}`}
+                    onClick={() => setDayFilter('all')}
+                  >
+                    All days ({groupedItinerary.length})
+                  </button>
+                  {groupedItinerary.map((g) => (
+                    <button
+                      key={g.date}
+                      type="button"
+                      className={`pill-btn${dayFilter === String(g.dayNum) ? ' is-active' : ''}`}
+                      onClick={() => setDayFilter(String(g.dayNum))}
+                    >
+                      Day {g.dayNum}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="timeline-groups">
+                {groupedItinerary
+                  .filter((g) => dayFilter === 'all' || String(g.dayNum) === dayFilter)
+                  .map((group) => {
+                    const dayCost = group.items.reduce((sum, it) => sum + Number(it.estimatedCost || 0), 0);
+                    return (
+                      <section
+                        key={group.date}
+                        className="route-day"
+                        aria-label={`Day ${group.dayNum}, ${prettyDay(group.date)}`}
+                      >
+                        <div className="timeline-day-head">
+                          <div className="timeline-day-title">
+                            <span className="day-pill">
+                              <Navigation size={12} aria-hidden="true" />
+                              Day {group.dayNum}
+                            </span>
+                            <h2>{prettyDay(group.date)}</h2>
+                          </div>
+                          <div className="row" style={{ gap: 8 }}>
+                            {dayCost > 0 && (
+                              <span className="day-cost-pill">
+                                Est. ₹{money(dayCost)}
+                              </span>
+                            )}
+                            <span className="muted">
+                              {group.items.length} {group.items.length === 1 ? 'stop' : 'stops'}
+                            </span>
+                          </div>
+                        </div>
 
                   <div className="timeline-list">
                     {group.items.map((x, idx) => (
@@ -611,12 +779,14 @@ export default function Trip({ section }) {
                             <Trash2 size={14} />
                           </button>
                         </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                    );
+                  })}
+              </div>
+            </>
           ) : (
             <>
               <div className="card expense-table-wrap">
